@@ -4,12 +4,17 @@ import java.sql.*;
 
 public class CarMembershipApp {
 
-    private static final String DB_URL = "jdbc:mysql://localhost:3306/car_membership";
-    private static final String DB_USER = "root";
-    private static final String DB_PASS = "12345";
+    private static final String DB_URL = System.getenv().getOrDefault(
+            "DB_URL", "jdbc:mysql://localhost:3306/car_membership");
+    private static final String DB_USER = System.getenv("DB_USER");
+    private static final String DB_PASS = System.getenv("DB_PASS");
 
     public static void main(String[] args) {
-        showWelcomePage();
+        if (DB_USER == null || DB_USER.isBlank() || DB_PASS == null || DB_PASS.isEmpty()) {
+            System.err.println("Set DB_USER and DB_PASS before starting the app.");
+            System.exit(1);
+        }
+        SwingUtilities.invokeLater(CarMembershipApp::showWelcomePage);
     }
 
     private static void showWelcomePage() {
@@ -18,19 +23,7 @@ public class CarMembershipApp {
         welcomeFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         welcomeFrame.setLocationRelativeTo(null);
 
-        // Create a custom panel with background image
-        JPanel welcomePanel = new JPanel() {
-            private Image backgroundImage = new ImageIcon("C:\\Users\\Students\\Desktop/car.jpg").getImage();  // Change this path to your image location
-
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                // Draw the background image
-                g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
-            }
-        };
-        welcomePanel.setLayout(new BorderLayout());
-
+        JPanel welcomePanel = new JPanel(new BorderLayout());
         JLabel lblWelcome = new JLabel("Welcome to the Car Membership System", SwingConstants.CENTER);
         lblWelcome.setForeground(Color.black);
         lblWelcome.setFont(new Font("Arial", Font.BOLD, 24));
@@ -85,6 +78,19 @@ public class CarMembershipApp {
         });
 
         btnAdmin.addActionListener(e -> {
+            String expected = System.getenv("ADMIN_PASSWORD");
+            if (expected == null || expected.isBlank()) {
+                JOptionPane.showMessageDialog(loginFrame, "Set ADMIN_PASSWORD to enable admin mode.");
+                return;
+            }
+            JPasswordField password = new JPasswordField();
+            int choice = JOptionPane.showConfirmDialog(loginFrame, password,
+                    "Admin password", JOptionPane.OK_CANCEL_OPTION);
+            if (choice != JOptionPane.OK_OPTION) return;
+            if (!expected.equals(new String(password.getPassword()))) {
+                JOptionPane.showMessageDialog(loginFrame, "Incorrect password.");
+                return;
+            }
             loginFrame.setVisible(false);
             showAdminInterface();
         });
@@ -169,7 +175,7 @@ public class CarMembershipApp {
         frame.add(formPanel, BorderLayout.CENTER);
 
         btnSearch.addActionListener(e -> {
-            String searchValue = txtSearchValue.getText();
+            String searchValue = txtSearchValue.getText().trim();
             if (searchValue.isEmpty()) {
                 JOptionPane.showMessageDialog(frame, "Please enter a value to search.", "Error", JOptionPane.ERROR_MESSAGE);
             } else {
@@ -264,7 +270,8 @@ public class CarMembershipApp {
             }
         });
 
-        // Add components to form panel
+        cmbMembershipType.setSelectedIndex(0);
+
         gbc.gridx = 0;
         gbc.gridy = 0;
         formPanel.add(lblName, gbc);
@@ -343,12 +350,12 @@ public class CarMembershipApp {
 
         // Handle adding a new member
         btnAdd.addActionListener(e -> {
-            String name = txtName.getText();
-            String carModel = txtCarModel.getText();
-            String license = txtLicense.getText();
+            String name = txtName.getText().trim();
+            String carModel = txtCarModel.getText().trim();
+            String license = txtLicense.getText().trim();
             String membershipType = cmbMembershipType.getSelectedItem().toString();
-            String contact = txtContact.getText();
-            String accountNumber = txtAccountNumber.getText();
+            String contact = txtContact.getText().trim();
+            String accountNumber = txtAccountNumber.getText().trim();
 
             if (name.isEmpty() || carModel.isEmpty() || license.isEmpty() || contact.isEmpty() || accountNumber.isEmpty()) {
                 JOptionPane.showMessageDialog(frame, "Please fill all fields", "Error", JOptionPane.ERROR_MESSAGE);

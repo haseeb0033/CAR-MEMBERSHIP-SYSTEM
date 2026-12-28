@@ -2,6 +2,15 @@
 
 A Java Swing and MySQL demo for parking desks. Register a vehicle, list memberships or search by plate, name or model. The form displays plan prices and durations. It does not process payments or enforce expiry.
 
+## Installation and setup
+
+Clone the repository and open its folder:
+
+```bash
+git clone https://github.com/haseeb0033/CAR-MEMBERSHIP-SYSTEM.git
+cd CAR-MEMBERSHIP-SYSTEM
+```
+
 ## Run locally
 
 Use JDK 17, MySQL 8 and [MySQL Connector/J](https://dev.mysql.com/downloads/connector/j/). For a fresh database, run the following in Bash from the project directory.
@@ -20,6 +29,19 @@ Create the parking_demo database user with SELECT and INSERT on car_membership.m
 Try adding a fictional Basic member with plate DEMO-01, then search for DEMO-01 in user mode. The supplied schema rejects duplicate plates.
 
 Use synthetic data only. The local password prompt protects the admin screen, but users share database credentials and search displays contact information. A real deployment needs server-side authorization and restricted access to personal data.
+
+## Expected results (synthetic example)
+
+| Step | Expected result |
+|---|---|
+| Start → Admin, with the configured demo password | Membership entry form appears. |
+| Fill every field with fictional data and select Basic | The price and duration fields are populated. No payment is made. |
+| Add a member with plate `DEMO-01` | A successful database insert shows “Member added successfully!”. |
+| Switch to User → License Plate → `DEMO-01` | A Search Results dialog displays the matching member. |
+| Search a nonexistent plate | “No members found.” appears. |
+| Add the same plate again | The unique constraint in `schema.sql` rejects the duplicate. |
+
+These checks describe expected behavior from the Swing implementation and schema, not a freshly measured database test. Use only dummy names, contact details and account numbers.
 
 ## App Screenshots
 - Here are some screenshots of the app in action:

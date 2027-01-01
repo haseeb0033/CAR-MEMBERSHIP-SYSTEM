@@ -1,5 +1,11 @@
 # Car Membership System
 
+## Live demo
+
+[Open the live demo](https://haseeb0033.github.io/CAR-MEMBERSHIP-SYSTEM/)
+
+Docs-only browser port of plan costs/durations and synthetic registration/list/search workflow. Verified duplicate rejection and search. No database, authentication, payment or personal details.
+
 A Java Swing and MySQL demo for parking desks. Register a vehicle, list memberships or search by plate, name or model. The form displays plan prices and durations. It does not process payments or enforce expiry.
 
 ## Installation and setup
